@@ -1,0 +1,7 @@
+<?php
+require __DIR__ . '/partes/sesion.php'; require __DIR__ . '/conexion.php';
+function e(string $v): string { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); }
+$stmt=$mysqli->prepare("SELECT e.id,e.titulo,e.fecha,TIME_FORMAT(e.hora,'%H:%i') AS hora,c.nombre AS categoria,e.descripcion FROM eventos e JOIN categorias c ON c.id=e.categoria_id WHERE e.usuario_id=? ORDER BY e.fecha,e.hora");
+$stmt->bind_param('i',$usuarioId); $stmt->execute(); $eventos=$stmt->get_result()->fetch_all(MYSQLI_ASSOC); $stmt->close();
+?>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi agenda</title><link rel="stylesheet" href="css/estilos.css?v=3"></head><body><header><strong>AgendaWeb</strong><span>Hola, <?=e($usuarioNombre)?></span><a href="registrar.php">Nuevo evento</a><a href="explorar.php">Explorar</a><a href="api.php">API JSON</a><a href="logout.php">Salir</a></header><main class="contenedor"><h1>Mis eventos</h1><?php if(!$eventos):?><p>No tienes eventos todavía.</p><?php else:?><section class="grid"><?php foreach($eventos as $ev):?><article class="card"><h2><?=e($ev['titulo'])?></h2><p><b><?=e($ev['fecha'])?></b><?php if($ev['hora']):?> · <?=e($ev['hora'])?><?php endif;?> · <?=e($ev['categoria'])?></p><p><?=nl2br(e($ev['descripcion']??''))?></p><a href="editar.php?id=<?=(int)$ev['id']?>">Editar</a> · <a href="borrar.php?id=<?=(int)$ev['id']?>" onclick="return confirm('¿Borrar este evento?')">Borrar</a></article><?php endforeach;?></section><?php endif;?></main></body></html>
